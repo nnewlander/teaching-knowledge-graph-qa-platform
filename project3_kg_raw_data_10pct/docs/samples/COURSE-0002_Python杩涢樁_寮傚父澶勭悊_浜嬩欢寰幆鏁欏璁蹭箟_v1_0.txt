@@ -1,0 +1,17 @@
+仅内部使用，请勿外传
+Python进阶_异常处理_事件循环教学讲义_v1.0
+适用课程：Python进阶 / 异常处理
+核心知识点：事件循环
+常见关联报错：窗口已关闭仍在绘制
+【正确示例】
+while running:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+【错误示例】
+for event in pygame.event.get():
+    pass
+while running:
+    screen.fill((255,255,255))
+讲解口径：先讲事件循环，再解释 pygame.error: display Surface quit 的触发原因，最后带学生完成自查。
+页脚：仅内部教学使用

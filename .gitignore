@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# Environment files
+.env
+.env.local
+
+# Jupyter / cache
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Local database / temp
+*.db
+*.sqlite
+*.sqlite3
+
+# Build / dist
+build/
+dist/
+*.egg-info/
+
+# Streamlit cache
+.streamlit/secrets.toml
+
+# Neo4j local data or docker bind mounts
+neo4j-data/
+data/neo4j/
+docker/neo4j-data/
+
+# Large generated artifacts
+outputs/
+artifacts/
+tmp/
+temp/
+
+# Optional screenshots or local notes
+screenshots/

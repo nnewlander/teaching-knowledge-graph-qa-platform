@@ -1,0 +1,31 @@
+<html><head><title>库未安装_排查说明</title></head>
+<body>
+<div class='nav'>首页 > 教师中心 > 编程知识库 > 库未安装_排查说</div>
+<button>展开全部</button><button>打印</button>
+<h1>库未安装_排查说明</h1>
+<div class='meta'>更新时间：2024-10-19 作者：Python课程组</div>
+
+<div class='content'>
+<pre>
+错误原文：ModuleNotFoundError
+常见别名：模块找不到, 库未安装
+关联知识点：模块导入
+常见触发场景：老师在 Turtle绘图 / 循环画图 讲解或学生改作业时，常把 模块导入 的规则理解成表面记忆，导致报错反复出现。
+原因拆解：
+1. 学生没有把 模块导入 和上一层逻辑联系起来；
+2. 看到报错后只改表面现象，没有回到知识点本身；
+3. 同义表达过多，例如“库未安装”和正式错误名未统一。
+建议排查：
+- 确认课程环境是否预装
+- 检查导入名称是否正确
+- 避免使用课程环境不支持的第三方库
+最小错误代码：
+import rnd
+print(rnd.randint(1,10))
+推荐修正代码：
+import random
+print(random.randint(1,10))
+</pre>
+</div>
+<div class='footer'>仅内部使用，请勿外传 | teacher-wiki</div>
+</body></html>

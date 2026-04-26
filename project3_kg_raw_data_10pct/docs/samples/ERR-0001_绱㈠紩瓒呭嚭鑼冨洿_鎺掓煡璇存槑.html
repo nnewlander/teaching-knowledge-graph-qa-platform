@@ -1,0 +1,31 @@
+<html><head><title>索引超出范围_排查说明</title></head>
+<body>
+<div class='nav'>首页 > 教师中心 > 编程知识库 > 索引超出范围_排</div>
+<button>展开全部</button><button>打印</button>
+<h1>索引超出范围_排查说明</h1>
+<div class='meta'>更新时间：2024-08-06 作者：平台支持组</div>
+
+<div class='content'>
+<pre>
+错误原文：IndexError: list index out of range
+常见别名：下标越界, 索引超出范围
+关联知识点：列表
+常见触发场景：老师在 Pygame进阶 / 项目结构 讲解或学生改作业时，常把 列表 的规则理解成表面记忆，导致报错反复出现。
+原因拆解：
+1. 学生没有把 列表 和上一层逻辑联系起来；
+2. 看到报错后只改表面现象，没有回到知识点本身；
+3. 同义表达过多，例如“索引超出范围”和正式错误名未统一。
+建议排查：
+- 访问前先判断列表长度
+- 检查循环终止条件
+- 用len(list)-1作为上界
+最小错误代码：
+nums = [1,2,3]
+print(nums[3])
+推荐修正代码：
+nums = [1,2,3]
+print(nums[0])
+</pre>
+</div>
+<div class='footer'>仅内部使用，请勿外传 | teacher-wiki</div>
+</body></html>

@@ -1,0 +1,43 @@
+[
+  {"question":"for循环一般放在哪些课里讲？","expected_entity":"for循环","expected_intent":"knowledgepoint_applies_to_course","expected_relation_type":"APPLIES_TO","expected_behavior":"应命中"},
+  {"question":"我想知道 while循环 对应课程章节","expected_entity":"while循环","expected_intent":"knowledgepoint_applies_to_course","expected_relation_type":"APPLIES_TO","expected_behavior":"应命中"},
+  {"question":"列表推导式 适配哪些章节","expected_entity":"列表推导式","expected_intent":"knowledgepoint_applies_to_course","expected_relation_type":"APPLIES_TO","expected_behavior":"应命中"},
+  {"question":"字典 课程","expected_entity":"字典","expected_intent":"knowledgepoint_applies_to_course","expected_relation_type":"APPLIES_TO","expected_behavior":"应命中"},
+  {"question":"for循环通常在哪个模块出现","expected_entity":"for循环","expected_intent":"knowledgepoint_applies_to_course","expected_relation_type":"APPLIES_TO","expected_behavior":"应命中"},
+  {"question":"Python循环这块对哪些课有用","expected_entity":"循环","expected_intent":"knowledgepoint_applies_to_course","expected_relation_type":"APPLIES_TO","expected_behavior":"应提示澄清"},
+
+  {"question":"NameError 怎么处理","expected_entity":"NameError","expected_intent":"error_to_solution","expected_relation_type":"HAS_SOLUTION","expected_behavior":"应命中"},
+  {"question":"变量未定义这个报错怎么解","expected_entity":"NameError","expected_intent":"error_to_solution","expected_relation_type":"HAS_SOLUTION","expected_behavior":"应命中"},
+  {"question":"TypeError 如何快速排查","expected_entity":"TypeError","expected_intent":"error_to_solution","expected_relation_type":"HAS_SOLUTION","expected_behavior":"应命中"},
+  {"question":"类型错误 给个解决办法","expected_entity":"TypeError","expected_intent":"error_to_solution","expected_relation_type":"HAS_SOLUTION","expected_behavior":"应命中"},
+  {"question":"报错修复","expected_entity":"报错","expected_intent":"error_to_solution","expected_relation_type":"HAS_SOLUTION","expected_behavior":"应提示澄清"},
+  {"question":"404 Not Found 怎么解决","expected_entity":"404","expected_intent":"error_to_solution","expected_relation_type":"HAS_SOLUTION","expected_behavior":"应fallback"},
+
+  {"question":"函数学之前要会什么","expected_entity":"函数","expected_intent":"knowledgepoint_prerequisite","expected_relation_type":"PREREQUISITE_OF","expected_behavior":"应命中"},
+  {"question":"事件队列前置是哪些知识点","expected_entity":"事件队列","expected_intent":"knowledgepoint_prerequisite","expected_relation_type":"PREREQUISITE_OF","expected_behavior":"应命中"},
+  {"question":"递归前置依赖有哪些","expected_entity":"递归","expected_intent":"knowledgepoint_prerequisite","expected_relation_type":"PREREQUISITE_OF","expected_behavior":"应命中"},
+  {"question":"列表前置","expected_entity":"列表","expected_intent":"knowledgepoint_prerequisite","expected_relation_type":"PREREQUISITE_OF","expected_behavior":"应命中"},
+  {"question":"循环前置依赖","expected_entity":"循环","expected_intent":"knowledgepoint_prerequisite","expected_relation_type":"PREREQUISITE_OF","expected_behavior":"应提示澄清"},
+  {"question":"机器学习前置依赖","expected_entity":"机器学习","expected_intent":"knowledgepoint_prerequisite","expected_relation_type":"PREREQUISITE_OF","expected_behavior":"应fallback"},
+
+  {"question":"for循环常见误区是什么","expected_entity":"for循环","expected_intent":"knowledgepoint_common_misuse","expected_relation_type":"COMMON_MISUSE","expected_behavior":"应命中"},
+  {"question":"递归容易写错哪里","expected_entity":"递归","expected_intent":"knowledgepoint_common_misuse","expected_relation_type":"COMMON_MISUSE","expected_behavior":"应命中"},
+  {"question":"字典有哪些误用","expected_entity":"字典","expected_intent":"knowledgepoint_common_misuse","expected_relation_type":"COMMON_MISUSE","expected_behavior":"应命中"},
+  {"question":"列表推导式误区","expected_entity":"列表推导式","expected_intent":"knowledgepoint_common_misuse","expected_relation_type":"COMMON_MISUSE","expected_behavior":"应命中"},
+  {"question":"语法误用有哪些","expected_entity":"语法","expected_intent":"knowledgepoint_common_misuse","expected_relation_type":"COMMON_MISUSE","expected_behavior":"应提示澄清"},
+  {"question":"K8s误用有哪些","expected_entity":"K8s","expected_intent":"knowledgepoint_common_misuse","expected_relation_type":"COMMON_MISUSE","expected_behavior":"应fallback"},
+
+  {"question":"for循环相关工具有哪些","expected_entity":"for循环","expected_intent":"knowledgepoint_related_tool","expected_relation_type":"RELATED_TOOL","expected_behavior":"应命中"},
+  {"question":"事件循环会配合哪些API","expected_entity":"事件循环","expected_intent":"knowledgepoint_related_tool","expected_relation_type":"RELATED_TOOL","expected_behavior":"应命中"},
+  {"question":"文件读写常用什么API","expected_entity":"文件读写","expected_intent":"knowledgepoint_related_tool","expected_relation_type":"RELATED_TOOL","expected_behavior":"应命中"},
+  {"question":"字典配套工具","expected_entity":"字典","expected_intent":"knowledgepoint_related_tool","expected_relation_type":"RELATED_TOOL","expected_behavior":"应命中"},
+  {"question":"工具推荐","expected_entity":"工具","expected_intent":"knowledgepoint_related_tool","expected_relation_type":"RELATED_TOOL","expected_behavior":"应提示澄清"},
+  {"question":"Photoshop相关API","expected_entity":"Photoshop","expected_intent":"knowledgepoint_related_tool","expected_relation_type":"RELATED_TOOL","expected_behavior":"应fallback"},
+
+  {"question":"for循环为什么总报错","expected_entity":"for循环","expected_intent":"knowledgepoint_to_error_reason","expected_relation_type":"CAUSES","expected_behavior":"应命中"},
+  {"question":"while循环为何容易出错","expected_entity":"while循环","expected_intent":"knowledgepoint_to_error_reason","expected_relation_type":"CAUSES","expected_behavior":"应命中"},
+  {"question":"递归为什么会导致异常","expected_entity":"递归","expected_intent":"knowledgepoint_to_error_reason","expected_relation_type":"CAUSES","expected_behavior":"应命中"},
+  {"question":"字典为什么可能触发错误","expected_entity":"字典","expected_intent":"knowledgepoint_to_error_reason","expected_relation_type":"CAUSES","expected_behavior":"应命中"},
+  {"question":"这个知识点为什么会报错","expected_entity":"知识点","expected_intent":"knowledgepoint_to_error_reason","expected_relation_type":"CAUSES","expected_behavior":"应提示澄清"},
+  {"question":"数据库事务为什么报错","expected_entity":"数据库事务","expected_intent":"knowledgepoint_to_error_reason","expected_relation_type":"CAUSES","expected_behavior":"应fallback"}
+]

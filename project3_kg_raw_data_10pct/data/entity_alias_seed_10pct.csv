@@ -1,0 +1,84 @@
+alias,canonical_name,entity_type,confidence,note
+变量命名,变量,知识点,0.92,内部知识页常见别名
+变量使用,变量,知识点,0.92,内部知识页常见别名
+input输出,输入输出,知识点,0.92,内部知识页常见别名
+输入与打印,输入输出,知识点,0.92,内部知识页常见别名
+if判断,条件判断,知识点,0.92,内部知识页常见别名
+for 遍历,for循环,知识点,0.92,内部知识页常见别名
+循环遍历,for循环,知识点,0.92,内部知识页常见别名
+while循环控制,while循环,知识点,0.92,内部知识页常见别名
+列表操作,列表,知识点,0.92,内部知识页常见别名
+list,列表,知识点,0.92,内部知识页常见别名
+字符串处理,字符串,知识点,0.92,内部知识页常见别名
+str,字符串,知识点,0.92,内部知识页常见别名
+函数,函数定义,知识点,0.92,内部知识页常见别名
+def定义,函数定义,知识点,0.92,内部知识页常见别名
+函数参数,参数传递,知识点,0.92,内部知识页常见别名
+return返回,返回值,知识点,0.92,内部知识页常见别名
+import导入,模块导入,知识点,0.92,内部知识页常见别名
+dict,字典,知识点,0.92,内部知识页常见别名
+键值对,字典,知识点,0.92,内部知识页常见别名
+try except,异常处理,知识点,0.92,内部知识页常见别名
+异常捕获,异常处理,知识点,0.92,内部知识页常见别名
+文件操作,文件读写,知识点,0.92,内部知识页常见别名
+open函数,文件读写,知识点,0.92,内部知识页常见别名
+下标访问,索引访问,知识点,0.92,内部知识页常见别名
+字符串切片,切片,知识点,0.92,内部知识页常见别名
+列表切片,切片,知识点,0.92,内部知识页常见别名
+平面坐标,坐标系,知识点,0.92,内部知识页常见别名
+x y坐标,坐标系,知识点,0.92,内部知识页常见别名
+turtle画笔,画笔控制,知识点,0.92,内部知识页常见别名
+笔刷控制,画笔控制,知识点,0.92,内部知识页常见别名
+event loop,事件循环,知识点,0.92,内部知识页常见别名
+事件队列,事件循环,知识点,0.92,内部知识页常见别名
+图片加载,图像加载,知识点,0.92,内部知识页常见别名
+image load,图像加载,知识点,0.92,内部知识页常见别名
+sprite碰撞,碰撞检测,知识点,0.92,内部知识页常见别名
+键盘控制,键盘事件,知识点,0.92,内部知识页常见别名
+按键事件,键盘事件,知识点,0.92,内部知识页常见别名
+fps控制,计时器与帧率,知识点,0.92,内部知识页常见别名
+时钟控制,计时器与帧率,知识点,0.92,内部知识页常见别名
+资源路径,路径处理,知识点,0.92,内部知识页常见别名
+相对路径,路径处理,知识点,0.92,内部知识页常见别名
+递归调用,递归,知识点,0.92,内部知识页常见别名
+冒泡排序,排序,知识点,0.92,内部知识页常见别名
+排序算法,排序,知识点,0.92,内部知识页常见别名
+enumerate,枚举,知识点,0.92,内部知识页常见别名
+列表生成式,列表推导式,知识点,0.92,内部知识页常见别名
+utf8编码,编码与UTF-8,知识点,0.92,内部知识页常见别名
+字符编码,编码与UTF-8,知识点,0.92,内部知识页常见别名
+语法错误,SyntaxError: invalid syntax,报错类型,0.95,FAQ/错误说明常见别名
+无效语法,SyntaxError: invalid syntax,报错类型,0.95,FAQ/错误说明常见别名
+缩进错误,IndentationError: unexpected indent,报错类型,0.95,FAQ/错误说明常见别名
+意外缩进,IndentationError: unexpected indent,报错类型,0.95,FAQ/错误说明常见别名
+缩进不一致,IndentationError: unindent does not match any outer indentation level,报错类型,0.95,FAQ/错误说明常见别名
+反缩进错误,IndentationError: unindent does not match any outer indentation level,报错类型,0.95,FAQ/错误说明常见别名
+变量名错误,NameError: name is not defined,报错类型,0.95,FAQ/错误说明常见别名
+命名错误,NameError: name is not defined,报错类型,0.95,FAQ/错误说明常见别名
+未定义变量,NameError: name is not defined,报错类型,0.95,FAQ/错误说明常见别名
+字符串和数字拼接报错,TypeError: can only concatenate str (not int) to str,报错类型,0.95,FAQ/错误说明常见别名
+类型拼接错误,TypeError: can only concatenate str (not int) to str,报错类型,0.95,FAQ/错误说明常见别名
+int转换错误,ValueError: invalid literal for int(),报错类型,0.95,FAQ/错误说明常见别名
+数字转换失败,ValueError: invalid literal for int(),报错类型,0.95,FAQ/错误说明常见别名
+除零错误,ZeroDivisionError: division by zero,报错类型,0.95,FAQ/错误说明常见别名
+下标越界,IndexError: list index out of range,报错类型,0.95,FAQ/错误说明常见别名
+索引超出范围,IndexError: list index out of range,报错类型,0.95,FAQ/错误说明常见别名
+字典键不存在,KeyError,报错类型,0.95,FAQ/错误说明常见别名
+属性不存在,AttributeError,报错类型,0.95,FAQ/错误说明常见别名
+对象没有这个方法,AttributeError,报错类型,0.95,FAQ/错误说明常见别名
+模块找不到,ModuleNotFoundError,报错类型,0.95,FAQ/错误说明常见别名
+库未安装,ModuleNotFoundError,报错类型,0.95,FAQ/错误说明常见别名
+文件路径错误,FileNotFoundError,报错类型,0.95,FAQ/错误说明常见别名
+资源找不到,FileNotFoundError,报错类型,0.95,FAQ/错误说明常见别名
+视频系统未初始化,pygame.error: video system not initialized,报错类型,0.95,FAQ/错误说明常见别名
+pygame未初始化,pygame.error: video system not initialized,报错类型,0.95,FAQ/错误说明常见别名
+窗口已关闭仍在绘制,pygame.error: display Surface quit,报错类型,0.95,FAQ/错误说明常见别名
+surface quit,pygame.error: display Surface quit,报错类型,0.95,FAQ/错误说明常见别名
+event loop写在while外,事件队列未持续消费导致窗口假死,报错类型,0.95,FAQ/错误说明常见别名
+窗口无响应,事件队列未持续消费导致窗口假死,报错类型,0.95,FAQ/错误说明常见别名
+递归过深,RecursionError: maximum recursion depth exceeded,报错类型,0.95,FAQ/错误说明常见别名
+递归没有终止,RecursionError: maximum recursion depth exceeded,报错类型,0.95,FAQ/错误说明常见别名
+命名错误,NameError: name is not defined,报错类型,0.88,老师口语化说法
+变量名错误,NameError: name is not defined,报错类型,0.95,高频别名
+缩进不一致,IndentationError: unindent does not match any outer indentation level,报错类型,0.93,内部旧文档常用
+事件队列,事件循环,知识点,0.80,概念相关别名

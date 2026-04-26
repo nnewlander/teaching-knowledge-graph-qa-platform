@@ -1,0 +1,12 @@
+file_name,rows,description
+raw_course_materials_10pct.jsonl,180,课程讲义/教学讲义/课件说明，混合 html/md/txt
+raw_knowledge_pages_10pct.jsonl,160,内部知识页，适合 BeautifulSoup 清洗 + 实体关系抽取
+raw_error_notes_10pct.jsonl,190,常见报错说明，包含错误原文、别名、最小复现与排查建议
+raw_faq_entries_10pct.jsonl,170,FAQ 原始条目，保留问法差异与旧答案痕迹
+raw_teaching_research_docs_10pct.jsonl,130,教研复盘/会议纪要，适合补充因果与教学场景关系
+raw_external_refs_10pct.jsonl,18,外部官方资料，只作概念补充
+relation_annotation_seed_10pct.jsonl,120,小规模高质量实体关系标注基准
+graph_query_eval_10pct.jsonl,90,图谱问答评测查询
+entity_alias_seed_10pct.csv,83,实体别名归一化种子表
+schema_seed.json,1,实体类型与关系类型定义
+scale_assumption.json,1,全量到10%样本的规模映射

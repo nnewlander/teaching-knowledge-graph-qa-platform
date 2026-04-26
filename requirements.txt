@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+neo4j
+pandas
+python-dotenv
+httpx
+orjson
+pytest
+black
+isort
+streamlit

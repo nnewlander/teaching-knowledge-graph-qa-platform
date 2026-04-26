@@ -1,0 +1,60 @@
+{
+  "raw_course_materials_10pct.jsonl": {
+    "record_id": "唯一ID",
+    "source_type": "固定为course_material",
+    "content_format": "html/md/txt",
+    "origin_system": "来源系统",
+    "title": "标题",
+    "course_module": "课程模块",
+    "chapter_name": "章节名",
+    "grade_band": "适龄/年级段",
+    "doc_status": "current/deprecated/draft",
+    "version": "版本号",
+    "author_team": "文档归属团队",
+    "created_at": "创建日期",
+    "updated_at": "更新日期",
+    "source_url": "内部来源地址",
+    "knowledge_points_hint": "弱标签，供后续抽取或验证使用",
+    "error_terms_hint": "弱标签，供后续抽取或验证使用",
+    "noise_flags": "保留的噪声类型",
+    "raw_payload": "原始内容"
+  },
+  "raw_knowledge_pages_10pct.jsonl": {
+    "record_id": "唯一ID",
+    "entity_primary_hint": "主知识点提示",
+    "alias_terms": "知识点别名",
+    "related_error_terms": "关联报错别名",
+    "raw_payload": "原始 html 或 markdown 内容"
+  },
+  "raw_error_notes_10pct.jsonl": {
+    "error_signature": "标准报错签名",
+    "error_alias": "该条使用的别名",
+    "linked_knowledge_points": "关联知识点",
+    "solution_hints": "原始排查建议",
+    "raw_payload": "原始说明内容"
+  },
+  "raw_faq_entries_10pct.jsonl": {
+    "question_raw": "原始问题",
+    "answer_raw": "原始答案",
+    "source_channel": "FAQ来源渠道",
+    "status": "发布状态",
+    "noise_flags": "问法和版本噪声"
+  },
+  "raw_teaching_research_docs_10pct.jsonl": {
+    "meeting_type": "教研文档类型",
+    "knowledge_points_hint": "教研讨论的知识点",
+    "error_terms_hint": "教研讨论的报错项",
+    "raw_payload": "原始纪要内容"
+  },
+  "relation_annotation_seed_10pct.jsonl": {
+    "text": "标注文本",
+    "entities": "实体列表",
+    "relations": "关系列表",
+    "review_status": "gold/silver"
+  },
+  "graph_query_eval_10pct.jsonl": {
+    "question": "评测问题",
+    "expected_entities": "期望命中的实体",
+    "expected_path_types": "期望路径类型"
+  }
+}

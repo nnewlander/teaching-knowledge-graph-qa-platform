@@ -1,0 +1,170 @@
+[
+  {
+    "question": "知识点: for循环 适用于哪些课程章节？",
+    "expected_entity": "for循环",
+    "expected_intent": "knowledgepoint_applies_to_course",
+    "expected_relation_type": "APPLIES_TO",
+    "expected_answer_direction": "返回课程章节，优先 section"
+  },
+  {
+    "question": "知识点: while循环 适用于哪些课程章节？",
+    "expected_entity": "while循环",
+    "expected_intent": "knowledgepoint_applies_to_course",
+    "expected_relation_type": "APPLIES_TO",
+    "expected_answer_direction": "返回课程章节列表"
+  },
+  {
+    "question": "知识点: 列表推导式 适用于哪些课程章节？",
+    "expected_entity": "列表推导式",
+    "expected_intent": "knowledgepoint_applies_to_course",
+    "expected_relation_type": "APPLIES_TO",
+    "expected_answer_direction": "章节优先，模块补充"
+  },
+  {
+    "question": "知识点: 字典 适用于哪些课程章节？",
+    "expected_entity": "字典",
+    "expected_intent": "knowledgepoint_applies_to_course",
+    "expected_relation_type": "APPLIES_TO",
+    "expected_answer_direction": "课程章节应简洁可读"
+  },
+  {
+    "question": "报错: 未命名报错 通常对应哪些解决方案？",
+    "expected_entity": "未命名报错",
+    "expected_intent": "error_to_solution",
+    "expected_relation_type": "HAS_SOLUTION",
+    "expected_answer_direction": "列出可执行解决方案"
+  },
+  {
+    "question": "报错: 文件路径错误 通常对应哪些解决方案？",
+    "expected_entity": "文件路径错误",
+    "expected_intent": "error_to_solution",
+    "expected_relation_type": "HAS_SOLUTION",
+    "expected_answer_direction": "返回多个可行处理步骤"
+  },
+  {
+    "question": "报错: NameError 通常对应哪些解决方案？",
+    "expected_entity": "NameError",
+    "expected_intent": "error_to_solution",
+    "expected_relation_type": "HAS_SOLUTION",
+    "expected_answer_direction": "围绕变量定义与作用域给方案"
+  },
+  {
+    "question": "报错: TypeError 通常对应哪些解决方案？",
+    "expected_entity": "TypeError",
+    "expected_intent": "error_to_solution",
+    "expected_relation_type": "HAS_SOLUTION",
+    "expected_answer_direction": "围绕类型检查和转换给方案"
+  },
+  {
+    "question": "知识点: 递归 有哪些前置依赖？",
+    "expected_entity": "递归",
+    "expected_intent": "knowledgepoint_prerequisite",
+    "expected_relation_type": "PREREQUISITE_OF",
+    "expected_answer_direction": "返回短知识点，不是整句"
+  },
+  {
+    "question": "知识点: 列表 有哪些前置依赖？",
+    "expected_entity": "列表",
+    "expected_intent": "knowledgepoint_prerequisite",
+    "expected_relation_type": "PREREQUISITE_OF",
+    "expected_answer_direction": "给出基础知识点依赖"
+  },
+  {
+    "question": "知识点: 事件队列 有哪些前置依赖？",
+    "expected_entity": "事件队列",
+    "expected_intent": "knowledgepoint_prerequisite",
+    "expected_relation_type": "PREREQUISITE_OF",
+    "expected_answer_direction": "前置项应具备可学习性"
+  },
+  {
+    "question": "知识点: 函数 有哪些前置依赖？",
+    "expected_entity": "函数",
+    "expected_intent": "knowledgepoint_prerequisite",
+    "expected_relation_type": "PREREQUISITE_OF",
+    "expected_answer_direction": "前置依赖应为知识点名词"
+  },
+  {
+    "question": "知识点: for循环 有哪些常见误用？",
+    "expected_entity": "for循环",
+    "expected_intent": "knowledgepoint_common_misuse",
+    "expected_relation_type": "COMMON_MISUSE",
+    "expected_answer_direction": "误用项应具体、可操作"
+  },
+  {
+    "question": "知识点: 递归 有哪些常见误用？",
+    "expected_entity": "递归",
+    "expected_intent": "knowledgepoint_common_misuse",
+    "expected_relation_type": "COMMON_MISUSE",
+    "expected_answer_direction": "避免空值和无意义片段"
+  },
+  {
+    "question": "知识点: 字典 有哪些常见误用？",
+    "expected_entity": "字典",
+    "expected_intent": "knowledgepoint_common_misuse",
+    "expected_relation_type": "COMMON_MISUSE",
+    "expected_answer_direction": "误用项应是短语而非整句"
+  },
+  {
+    "question": "知识点: 列表推导式 有哪些常见误用？",
+    "expected_entity": "列表推导式",
+    "expected_intent": "knowledgepoint_common_misuse",
+    "expected_relation_type": "COMMON_MISUSE",
+    "expected_answer_direction": "误用与该知识点高度相关"
+  },
+  {
+    "question": "知识点: for循环 关联哪些工具/API？",
+    "expected_entity": "for循环",
+    "expected_intent": "knowledgepoint_related_tool",
+    "expected_relation_type": "RELATED_TOOL",
+    "expected_answer_direction": "结果应接近工具/API名"
+  },
+  {
+    "question": "知识点: 事件循环 关联哪些工具/API？",
+    "expected_entity": "事件循环",
+    "expected_intent": "knowledgepoint_related_tool",
+    "expected_relation_type": "RELATED_TOOL",
+    "expected_answer_direction": "不要混入课程模块短语"
+  },
+  {
+    "question": "知识点: 字典 关联哪些工具/API？",
+    "expected_entity": "字典",
+    "expected_intent": "knowledgepoint_related_tool",
+    "expected_relation_type": "RELATED_TOOL",
+    "expected_answer_direction": "可返回函数或标准库接口"
+  },
+  {
+    "question": "知识点: 文件读写 关联哪些工具/API？",
+    "expected_entity": "文件读写",
+    "expected_intent": "knowledgepoint_related_tool",
+    "expected_relation_type": "RELATED_TOOL",
+    "expected_answer_direction": "优先 open/pathlib/os 等接口"
+  },
+  {
+    "question": "知识点: for循环 为什么容易导致报错？",
+    "expected_entity": "for循环",
+    "expected_intent": "knowledgepoint_to_error_reason",
+    "expected_relation_type": "CAUSES",
+    "expected_answer_direction": "给出误用和对应错误类型"
+  },
+  {
+    "question": "知识点: while循环 为什么容易导致报错？",
+    "expected_entity": "while循环",
+    "expected_intent": "knowledgepoint_to_error_reason",
+    "expected_relation_type": "CAUSES",
+    "expected_answer_direction": "解释循环边界导致错误"
+  },
+  {
+    "question": "知识点: 递归 为什么容易导致报错？",
+    "expected_entity": "递归",
+    "expected_intent": "knowledgepoint_to_error_reason",
+    "expected_relation_type": "CAUSES",
+    "expected_answer_direction": "优先返回错误类型而非泛化描述"
+  },
+  {
+    "question": "知识点: 字典 为什么容易导致报错？",
+    "expected_entity": "字典",
+    "expected_intent": "knowledgepoint_to_error_reason",
+    "expected_relation_type": "CAUSES",
+    "expected_answer_direction": "聚焦 KeyError/类型相关错误"
+  }
+]

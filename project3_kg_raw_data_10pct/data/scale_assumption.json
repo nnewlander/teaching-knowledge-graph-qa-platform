@@ -1,0 +1,20 @@
+{
+  "full_scale_assumption": {
+    "course_materials": 1800,
+    "faq_error_research_docs": 6500,
+    "external_refs": 180,
+    "graph_nodes": 33800,
+    "graph_relations": 110000,
+    "entity_relation_annotation_segments": 1200
+  },
+  "sample_scale_10pct": {
+    "course_materials": 180,
+    "knowledge_pages": 160,
+    "error_notes": 190,
+    "faq_entries": 170,
+    "research_docs": 130,
+    "external_refs": 18,
+    "entity_relation_annotation_segments": 120,
+    "graph_query_eval": 90
+  }
+}
