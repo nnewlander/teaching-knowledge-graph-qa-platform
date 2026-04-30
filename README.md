@@ -45,7 +45,7 @@ copy .env.example .env
 ## 3. 启动 FastAPI
 
 ```bash
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8002
 ```
 
 可用接口：
@@ -53,31 +53,82 @@ uvicorn app.main:app --reload --port 8000
 - `POST /api/ingest`：加载 + 清洗数据
 - `POST /api/build-graph`：抽取并写入 Neo4j（支持 `clear_before_build`、`max_docs`、`extraction_mode`）
 - `POST /api/qa`：图谱问答
+- `POST /graph_query`：evidence-only 图谱查询（供项目一 `RemoteKGAdapter` 远程调用）
+- `GET /health`：进程健康检查
+- `GET /ready`：Neo4j 连通性与图谱规模就绪检查
 
 ## 4. 接口示例
 
 ### 4.1 ingest
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/ingest
+curl -X POST http://127.0.0.1:8002/api/ingest
 ```
 
 ### 4.2 build-graph
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/build-graph
+curl -X POST http://127.0.0.1:8002/api/build-graph
 ```
 
 先清空图并只导入前 100 条（用于快速验证）：
 
 ```bash
-curl -X POST "http://127.0.0.1:8000/api/build-graph?clear_before_build=true&max_docs=100&extraction_mode=rule"
+curl -X POST "http://127.0.0.1:8002/api/build-graph?clear_before_build=true&max_docs=100&extraction_mode=rule"
 ```
 
 ### 4.3 qa
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/qa -H "Content-Type: application/json" -d '{"question":"这个报错怎么解决？"}'
+curl -X POST http://127.0.0.1:8002/api/qa -H "Content-Type: application/json" -d '{"question":"这个报错怎么解决？"}'
+```
+
+### 4.4 graph_query（evidence-only）
+
+```bash
+curl -X POST http://127.0.0.1:8002/graph_query -H "Content-Type: application/json" -d "{\"query\":\"NameError 变量未定义 函数名未定义\",\"entity_terms\":[\"NameError\",\"变量\",\"报错排查\"],\"top_k\":5}"
+```
+
+返回结构包含：`records`、`query`、`route_trace`、`debug`。  
+`records` 每条包含：`entity`、`entity_type`、`relation`、`target`、`evidence`、`score`、`metadata`。  
+该接口只返回图谱证据，不生成最终自然语言回答。
+
+`/graph_query` 查询策略：
+1. 先做实体识别与别名扩展（query + entity_terms）。
+2. 执行轻量 `intent_classify`（code_error / knowledgepoint_misuse / prerequisite / course_application）。
+3. 按意图优先走模板化 `template_cypher` 查询（复用现有 KG-QA 模板能力）。
+4. 模板查询为空时，自动降级到 `generic_neighbor_query`（通用邻居检索）。
+5. 若仍无高相关记录，返回高质量 `fallback_kg` 结构化证据记录。
+6. 对候选 evidence 执行 `relevance rerank`，确保 top1 相关性更稳定。
+
+排序原则说明：
+1. 先保证 `records` 字段结构稳定可消费（兼容项目一 RemoteKGAdapter）。
+2. 若 Neo4j 存在高相关真实命中，优先真实图谱证据。
+3. 若只有低价值 `generic_neighbor`（如弱关联 `ALIAS_OF/CONTAINS`），允许 `fallback_kg` 提升为 top1。
+4. `debug` 会标记 `fallback_promoted_to_top1` 及原因，便于联调定位。
+
+质量优化策略：
+1. 实体候选排序：优先短概念实体，降低“教学讲义/教研复盘/版本号”标题节点权重。
+2. 引入 `kg_query_topic`（如 `name_error/for_loop/condition/variable_definition`）用于精准排序。
+3. 对真实图谱 top1 做质量评估（关系类型、topic 命中、实体长度与表达形态）。
+4. 低质量 top1 时执行 fallback 与真实图谱融合，必要时提升 fallback 到 top1。
+5. evidence 文本清洗：去除噪声前缀和文档标记，输出更自然的教学表达。
+
+### 4.5 项目一远程调用项目三（Python requests）
+
+```python
+import requests
+
+payload = {
+    "query": "NameError 变量未定义 函数名未定义",
+    "entity_terms": ["NameError", "变量", "报错排查"],
+    "top_k": 5,
+    "request_id": "project1-remote-kg-001",
+}
+resp = requests.post("http://127.0.0.1:8002/graph_query", json=payload, timeout=20)
+resp.raise_for_status()
+kg_evidence = resp.json()["records"]
+print("records:", len(kg_evidence))
 ```
 
 ## 5. 脚本运行
