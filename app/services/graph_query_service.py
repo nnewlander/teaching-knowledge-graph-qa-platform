@@ -123,6 +123,18 @@ class GraphQueryService:
         "type_error": ["typeerror", "类型错误", "类型不匹配", "参数类型"],
         "syntax_error": ["syntaxerror", "语法错误", "缩进错误", "冒号", "括号"],
     }
+    TOPIC_RELATION_PRIORITY = {
+        "name_error": {"HAS_SOLUTION": 100, "RELATED_ERROR": 90, "CAUSES": 80},
+        "for_loop": {"COMMON_MISUSE": 100, "HAS_SOLUTION": 90, "CAUSES": 80, "RELATED_ERROR": 70},
+        "condition": {"COMMON_MISUSE": 100, "HAS_SOLUTION": 90, "CAUSES": 80, "RELATED_ERROR": 70},
+        "variable_definition": {"COMMON_MISUSE": 100, "RELATED_ERROR": 90, "HAS_SOLUTION": 80, "CAUSES": 70, "PREREQUISITE_OF": 60},
+    }
+    TOPIC_PRIMARY_ENTITY = {
+        "name_error": ["NameError", "未定义变量", "变量名错误", "变量"],
+        "for_loop": ["for循环", "循环"],
+        "condition": ["条件判断", "if语句"],
+        "variable_definition": ["变量定义", "变量", "未定义变量", "变量名错误"],
+    }
 
     def __init__(self, qa_service: QAService | None = None) -> None:
         self.qa_service = qa_service
@@ -180,6 +192,19 @@ class GraphQueryService:
             "neo4j_top1_quality": "unknown",
             "neo4j_top1_quality_reason": "",
             "fallback_promoted_reason": "",
+            "core_seed_query_used": False,
+            "core_seed_record_count": 0,
+            "core_seed_topic": "",
+            "core_seed_selected_entity": "",
+            "final_selected_entity": "",
+            "final_selected_entity_source": "",
+            "final_top1_entity": "",
+            "final_top1_relation": "",
+            "final_top1_source": "",
+            "core_seed_ranking_applied": False,
+            "core_seed_score_breakdown": {},
+            "selected_entity_before_core_seed": "",
+            "selected_entity_overridden_by_core_seed": False,
         }
         route_trace.append("intent_classify")
 
@@ -193,6 +218,7 @@ class GraphQueryService:
             debug_payload["kg_query_intent"] = kg_query_intent
             kg_query_topic = self._classify_kg_query_topic(merged_query, expanded_entity_terms)
             debug_payload["kg_query_topic"] = kg_query_topic
+            debug_payload["core_seed_topic"] = kg_query_topic
             intent_type = self._select_template(kg_query_intent)
             detected_entities, _ = self.qa_service._detect_entities(merged_query, intent_type)
             matched_nodes = self.qa_service._match_nodes(detected_entities, merged_query, intent_type)
@@ -221,6 +247,33 @@ class GraphQueryService:
                 debug_payload["selected_entity_score"] = anchor_node.get("score", 0)
                 debug_payload["selected_entity_matched_term"] = anchor_node.get("matched_term", "")
                 debug_payload["selected_entity_score_breakdown"] = anchor_node.get("score_breakdown", {})
+                debug_payload["selected_entity_before_core_seed"] = anchor_node.get("name", "")
+
+            core_seed_records = self._query_core_seed_topic(kg_query_topic, top_k)
+            debug_payload["core_seed_query_used"] = True
+            debug_payload["core_seed_record_count"] = len(core_seed_records)
+            if core_seed_records:
+                debug_payload["selected_template"] = "core_seed_topic_query"
+                debug_payload["core_seed_selected_entity"] = core_seed_records[0].get("entity", "")
+                reranked_records, top_record_reason, ranking_reason, top_breakdown = self._rerank_core_seed_records(
+                    core_seed_records, query, expanded_entity_terms, kg_query_intent, kg_query_topic
+                )
+                debug_payload["rerank_applied"] = True
+                debug_payload["core_seed_ranking_applied"] = True
+                debug_payload["top_record_reason"] = top_record_reason
+                debug_payload["ranking_reason"] = ranking_reason
+                debug_payload["core_seed_score_breakdown"] = top_breakdown
+                debug_payload["final_source"] = "neo4j_core_seed"
+                debug_payload["final_selected_entity"] = reranked_records[0].get("entity", "")
+                debug_payload["final_selected_entity_source"] = "neo4j_core_seed"
+                debug_payload["final_top1_entity"] = reranked_records[0].get("entity", "")
+                debug_payload["final_top1_relation"] = reranked_records[0].get("relation", "")
+                debug_payload["final_top1_source"] = reranked_records[0].get("metadata", {}).get("source", "")
+                if debug_payload.get("selected_entity") and debug_payload["selected_entity"] != debug_payload["final_selected_entity"]:
+                    debug_payload["selected_entity_overridden_by_core_seed"] = True
+                    debug_payload["selected_entity"] = debug_payload["final_selected_entity"]
+                route_trace.extend(["graph_query", "rerank"])
+                return {"records": reranked_records[:top_k], "query": query, "route_trace": route_trace, "debug": debug_payload}
 
             template_candidates = self._template_candidates(kg_query_intent, intent_type)
             all_records: list[dict] = []
@@ -319,6 +372,12 @@ class GraphQueryService:
             debug_payload["top_record_reason"] = top_record_reason
             debug_payload["ranking_reason"] = ranking_reason
             route_trace.append("rerank")
+            if reranked_records:
+                debug_payload["final_selected_entity"] = reranked_records[0].get("entity", "")
+                debug_payload["final_selected_entity_source"] = reranked_records[0].get("metadata", {}).get("source", "")
+                debug_payload["final_top1_entity"] = reranked_records[0].get("entity", "")
+                debug_payload["final_top1_relation"] = reranked_records[0].get("relation", "")
+                debug_payload["final_top1_source"] = reranked_records[0].get("metadata", {}).get("source", "")
             return {"records": reranked_records[:top_k], "query": query, "route_trace": route_trace, "debug": debug_payload}
         except (Neo4jError, OSError, RuntimeError) as exc:
             return self._finalize_with_fallback(
@@ -864,3 +923,110 @@ class GraphQueryService:
         if intent == "knowledgepoint_misuse" and not topic_hit:
             return "low", "topic_not_matched"
         return "medium", "partially_matched"
+
+    def _query_core_seed_topic(self, topic: str, top_k: int) -> list[dict]:
+        topic_nodes = {
+            "name_error": ["NameError", "未定义变量", "变量名错误"],
+            "for_loop": ["for循环", "循环边界错误"],
+            "condition": ["条件判断", "SyntaxError"],
+            "variable_definition": ["变量定义", "变量"],
+            "type_error": ["TypeError", "类型不匹配"],
+            "syntax_error": ["SyntaxError", "缩进错误"],
+        }
+        names = topic_nodes.get(topic, [])
+        if not names:
+            return []
+        cypher = (
+            "MATCH (s)-[r]->(t) "
+            "WHERE s.name IN $names AND r.source = 'core_seed' "
+            "AND type(r) IN ['HAS_SOLUTION','RELATED_ERROR','COMMON_MISUSE','CAUSES'] "
+            "RETURN s.name AS entity, head(labels(s)) AS entity_type, type(r) AS relation, "
+            "t.name AS target, r.confidence AS confidence, r.seed_version AS seed_version "
+            "ORDER BY CASE type(r) "
+            "WHEN 'HAS_SOLUTION' THEN 0 WHEN 'COMMON_MISUSE' THEN 1 WHEN 'RELATED_ERROR' THEN 2 WHEN 'CAUSES' THEN 3 ELSE 4 END "
+            "LIMIT $top_k"
+        )
+        rows = self.qa_service.neo4j_repo.run_query(cypher, {"names": names, "top_k": top_k})
+        records = []
+        for row in rows:
+            evidence = self._core_seed_evidence(topic, row.get("entity", ""), row.get("relation", ""), row.get("target", ""))
+            records.append(
+                {
+                    "entity": row.get("entity", ""),
+                    "entity_type": row.get("entity_type", ""),
+                    "relation": row.get("relation", ""),
+                    "target": row.get("target", ""),
+                    "evidence": evidence,
+                    "score": 1.0,
+                    "metadata": {
+                        "source": "neo4j_core_seed",
+                        "seed_version": row.get("seed_version", "v1"),
+                        "confidence": float(row.get("confidence", 0.95)),
+                    },
+                }
+            )
+        return records
+
+    def _core_seed_evidence(self, topic: str, entity: str, relation: str, target: str) -> str:
+        if topic == "for_loop" and relation == "COMMON_MISUSE":
+            return "for循环常见问题包括 range 边界理解错误、循环体缩进错误、循环变量更新位置错误。课堂上可以通过逐行跟踪变量变化帮助学生理解执行过程。"
+        if topic == "for_loop" and relation == "HAS_SOLUTION":
+            return "讲解 for循环时，可以让学生逐行跟踪循环变量的变化，并检查 range 边界、缩进和循环体执行次数。"
+        if topic == "variable_definition" and relation == "RELATED_ERROR":
+            return "变量定义容易关联未定义变量或命名不一致问题，需要检查变量是否先定义后使用，以及命名是否前后一致。"
+        if topic == "variable_definition" and relation == "COMMON_MISUSE":
+            return "变量定义相关错误常见于先使用后定义、变量名拼写不一致、大小写不一致以及作用域理解不足。"
+        if topic == "condition" and relation == "COMMON_MISUSE":
+            return "条件判断常见问题包括比较运算符使用错误、if/elif/else 结构混淆、缩进导致分支范围错误。可以通过流程图辅助学生理解条件分支。"
+        if topic == "condition" and relation == "HAS_SOLUTION":
+            return "讲解条件判断时，可以用流程图帮助学生理解 if/elif/else 的分支路径，并重点检查条件表达式和比较运算符。"
+        if topic == "name_error" and relation == "HAS_SOLUTION":
+            return "NameError 通常表示变量或函数名在使用前未定义，也可能是拼写、大小写或作用域问题。课堂上可以引导学生先定位报错行，再检查定义顺序、命名一致性和作用域。"
+        return f"{entity} 与 {target} 关系为 {relation}，可作为课堂排查与讲解证据。"
+
+    def _rerank_core_seed_records(
+        self, records: list[dict], query: str, expanded_terms: list[str], kg_query_intent: str, kg_query_topic: str
+    ) -> tuple[list[dict], str, str, dict]:
+        query_text = f"{query} {' '.join(expanded_terms)}".lower()
+        rel_priority = self.TOPIC_RELATION_PRIORITY.get(kg_query_topic, {})
+        primary_entities = self.TOPIC_PRIMARY_ENTITY.get(kg_query_topic, [])
+        scored = []
+        for item in records:
+            entity = item.get("entity", "")
+            relation = item.get("relation", "")
+            target = item.get("target", "")
+            evidence = item.get("evidence", "")
+            breakdown = {}
+            score = 0
+            if entity in primary_entities:
+                score += 200
+                breakdown["topic_entity_exact_match"] = 200
+            elif any(x in entity for x in primary_entities):
+                score += 120
+                breakdown["topic_entity_related_match"] = 120
+            r_score = rel_priority.get(relation, self.RELATION_PRIORITY.get(relation, 40))
+            score += r_score
+            breakdown["relation_priority"] = r_score
+            if any(k in target.lower() for k in self.TOPIC_KEYWORDS.get(kg_query_topic, [])):
+                score += 30
+                breakdown["target_keyword_hit"] = 30
+            if any(k in evidence.lower() for k in self.TOPIC_KEYWORDS.get(kg_query_topic, [])):
+                score += 30
+                breakdown["evidence_keyword_hit"] = 30
+            if any(k in query_text for k in [entity.lower(), target.lower()]):
+                score += 20
+                breakdown["query_overlap"] = 20
+            item["score"] = round(min(1.0, 0.4 + score / 500.0), 4)
+            item["metadata"]["core_seed_rank_score"] = score
+            item["metadata"]["core_seed_score_breakdown"] = breakdown
+            scored.append((score, item, breakdown))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        ordered = [x[1] for x in scored]
+        top_breakdown = scored[0][2] if scored else {}
+        top = ordered[0] if ordered else {}
+        reason = (
+            f"source={top.get('metadata', {}).get('source','')}; top1 by topic_entity_match + topic_relation_priority, "
+            f"entity={top.get('entity','')}, relation={top.get('relation','')}, topic={kg_query_topic}"
+        )
+        ranking_reason = "core_seed ranking = topic entity exact/related match + topic relation priority + evidence/target keyword hit"
+        return ordered, reason, ranking_reason, top_breakdown

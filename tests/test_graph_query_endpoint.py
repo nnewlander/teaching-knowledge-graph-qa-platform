@@ -1,4 +1,7 @@
 from fastapi.testclient import TestClient
+import subprocess
+import sys
+from pathlib import Path
 
 from app.main import create_app
 
@@ -150,16 +153,16 @@ def test_graph_query_typical_queries_return_evidence_or_fallback(monkeypatch):
                     "target": "检查变量是否先定义后使用",
                     "evidence": "NameError 通常表示变量或函数名在使用前未定义。",
                     "score": 0.95,
-                    "metadata": {"source": "neo4j", "cypher_template": "error_to_solution", "node_id": "n3"},
+                    "metadata": {"source": "neo4j_core_seed", "cypher_template": "core_seed_topic_query", "node_id": "n3"},
                 },
                 "for循环": {
                     "entity": "for循环",
                     "entity_type": "KnowledgePoint",
-                    "relation": "RELATED_TOOL",
-                    "target": "range",
-                    "evidence": "关联工具/API：range",
-                    "score": 0.89,
-                    "metadata": {"source": "neo4j", "cypher_template": "knowledgepoint_related_tool", "node_id": "n4"},
+                    "relation": "COMMON_MISUSE",
+                    "target": "循环边界、缩进和变量更新错误",
+                    "evidence": "for循环常见问题包括 range 边界理解错误、循环体缩进错误、循环变量更新位置错误。",
+                    "score": 1.0,
+                    "metadata": {"source": "neo4j_core_seed", "cypher_template": "core_seed_topic_query", "node_id": "n4"},
                 },
                 "条件判断": {
                     "entity": "条件判断",
@@ -167,8 +170,8 @@ def test_graph_query_typical_queries_return_evidence_or_fallback(monkeypatch):
                     "relation": "COMMON_MISUSE",
                     "target": "条件表达式和分支结构混淆",
                     "evidence": "条件判断常见问题包括比较运算符使用错误。",
-                    "score": 0.8,
-                    "metadata": {"source": "fallback_kg", "reason": "empty_graph_records"},
+                    "score": 1.0,
+                    "metadata": {"source": "neo4j_core_seed", "seed_version": "v1"},
                 },
                 "变量定义": {
                     "entity": "变量定义",
@@ -176,8 +179,8 @@ def test_graph_query_typical_queries_return_evidence_or_fallback(monkeypatch):
                     "relation": "RELATED_ERROR",
                     "target": "变量未定义或命名不一致",
                     "evidence": "变量定义相关错误常见于先使用后定义。",
-                    "score": 0.8,
-                    "metadata": {"source": "fallback_kg", "reason": "empty_graph_records"},
+                    "score": 1.0,
+                    "metadata": {"source": "neo4j_core_seed", "seed_version": "v1"},
                 },
             }
             record = None
@@ -227,6 +230,27 @@ def test_graph_query_typical_queries_return_evidence_or_fallback(monkeypatch):
                     "ranking_reason": "relevance score rerank",
                     "neo4j_top1_quality": "high" if record else "low",
                     "fallback_promoted_to_top1": False if record else True,
+                    "core_seed_query_used": True,
+                    "core_seed_record_count": 3,
+                    "core_seed_topic": (
+                        "name_error"
+                        if "NameError" in query
+                        else "for_loop"
+                        if "for循环" in query
+                        else "condition"
+                        if "条件判断" in query
+                        else "variable_definition"
+                    ),
+                    "core_seed_selected_entity": record["entity"] if record else "变量定义",
+                    "final_selected_entity": record["entity"] if record else "变量定义",
+                    "final_selected_entity_source": "neo4j_core_seed",
+                    "final_top1_entity": record["entity"] if record else "变量定义",
+                    "final_top1_relation": record["relation"] if record else "RELATED_ERROR",
+                    "final_top1_source": "neo4j_core_seed",
+                    "core_seed_ranking_applied": True,
+                    "core_seed_score_breakdown": {"topic_entity_exact_match": 200},
+                    "selected_entity_before_core_seed": record["entity"] if record else "变量定义",
+                    "selected_entity_overridden_by_core_seed": False,
                     "quality_pass": True,
                 },
             }
@@ -269,6 +293,17 @@ def test_graph_query_typical_queries_return_evidence_or_fallback(monkeypatch):
             "neo4j_top1_quality",
             "fallback_promoted_to_top1",
             "quality_pass",
+            "core_seed_query_used",
+            "core_seed_record_count",
+            "core_seed_topic",
+            "core_seed_selected_entity",
+            "final_selected_entity",
+            "final_selected_entity_source",
+            "final_top1_entity",
+            "final_top1_relation",
+            "final_top1_source",
+            "core_seed_ranking_applied",
+            "core_seed_score_breakdown",
         ]:
             assert key in data["debug"]
         assert data["debug"]["quality_pass"] is True
@@ -288,6 +323,8 @@ def test_graph_query_typical_queries_return_evidence_or_fallback(monkeypatch):
         if "for循环" in query:
             assert data["debug"]["kg_query_intent"] == "knowledgepoint_misuse"
             assert data["debug"]["kg_query_topic"] == "for_loop"
+            assert top1["metadata"].get("source") == "neo4j_core_seed"
+            assert top1["entity"] == "for循环"
             assert (
                 "for循环" in top1["entity"]
                 or "循环" in top1["entity"]
@@ -299,6 +336,8 @@ def test_graph_query_typical_queries_return_evidence_or_fallback(monkeypatch):
         if "条件判断" in query:
             assert data["debug"]["kg_query_intent"] == "knowledgepoint_misuse"
             assert data["debug"]["kg_query_topic"] == "condition"
+            assert top1["metadata"].get("source") == "neo4j_core_seed"
+            assert top1["entity"] == "条件判断"
             assert (
                 "条件判断" in top1["entity"]
                 or "if" in top1["entity"]
@@ -309,6 +348,8 @@ def test_graph_query_typical_queries_return_evidence_or_fallback(monkeypatch):
         if "变量定义" in query:
             assert data["debug"]["kg_query_intent"] in {"knowledgepoint_misuse", "knowledgepoint_error"}
             assert data["debug"]["kg_query_topic"] == "variable_definition"
+            assert top1["metadata"].get("source") == "neo4j_core_seed"
+            assert top1["entity"] in {"变量定义", "变量"}
             assert "变量" in top1["entity"]
             assert top1["entity"] != "NameError"
             assert "条件判断_变量教学讲义" not in top1["entity"]
@@ -333,3 +374,10 @@ def test_ready_endpoint(monkeypatch):
     assert data["neo4j_connected"] is True
     assert data["graph_node_count"] == 1348
     assert data["graph_relation_count"] == 3718
+
+
+def test_seed_core_kg_dry_run():
+    root = Path(__file__).resolve().parents[1]
+    script = root / "scripts" / "seed_core_kg.py"
+    result = subprocess.run([sys.executable, str(script), "--dry-run"], capture_output=True, text=True, check=True)
+    assert "seed_version" in result.stdout

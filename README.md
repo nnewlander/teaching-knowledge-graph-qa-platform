@@ -96,10 +96,11 @@ curl -X POST http://127.0.0.1:8002/graph_query -H "Content-Type: application/jso
 `/graph_query` 查询策略：
 1. 先做实体识别与别名扩展（query + entity_terms）。
 2. 执行轻量 `intent_classify`（code_error / knowledgepoint_misuse / prerequisite / course_application）。
-3. 按意图优先走模板化 `template_cypher` 查询（复用现有 KG-QA 模板能力）。
-4. 模板查询为空时，自动降级到 `generic_neighbor_query`（通用邻居检索）。
-5. 若仍无高相关记录，返回高质量 `fallback_kg` 结构化证据记录。
-6. 对候选 evidence 执行 `relevance rerank`，确保 top1 相关性更稳定。
+3. 先尝试 `core_seed_topic_query`（高频教学诊断主题优先）。
+4. core_seed 未命中时再走模板化 `template_cypher` 查询。
+5. 模板查询为空时，自动降级到 `generic_neighbor_query`（通用邻居检索）。
+6. 若仍无高相关记录，返回高质量 `fallback_kg` 结构化证据记录。
+7. 对候选 evidence 执行 `relevance rerank`，确保 top1 相关性更稳定。
 
 排序原则说明：
 1. 先保证 `records` 字段结构稳定可消费（兼容项目一 RemoteKGAdapter）。
@@ -110,9 +111,29 @@ curl -X POST http://127.0.0.1:8002/graph_query -H "Content-Type: application/jso
 质量优化策略：
 1. 实体候选排序：优先短概念实体，降低“教学讲义/教研复盘/版本号”标题节点权重。
 2. 引入 `kg_query_topic`（如 `name_error/for_loop/condition/variable_definition`）用于精准排序。
-3. 对真实图谱 top1 做质量评估（关系类型、topic 命中、实体长度与表达形态）。
+3. core_seed 命中时，排序不是单纯看关系类型，而是 `topic entity match + topic relation priority + evidence/target keyword` 的综合得分。
+4. 不同 topic 使用不同关系优先级（如 `condition/for_loop` 优先 `COMMON_MISUSE`，`variable_definition` 优先 `COMMON_MISUSE/RELATED_ERROR`）。
 4. 低质量 top1 时执行 fallback 与真实图谱融合，必要时提升 fallback 到 top1。
 5. evidence 文本清洗：去除噪声前缀和文档标记，输出更自然的教学表达。
+
+核心 KG seed：
+- 脚本：`scripts/seed_core_kg.py`
+- 用途：补充高频教学诊断场景的稳定结构化证据（避免原始多源课程数据节点过于文档化）。
+- 运行：
+```bash
+python scripts/seed_core_kg.py
+```
+- 预览（不写入）：
+```bash
+python scripts/seed_core_kg.py --dry-run
+```
+
+core_seed 命中时，`debug` 会输出：
+- `final_selected_entity`
+- `final_top1_entity`
+- `final_top1_relation`
+- `final_top1_source`
+- `core_seed_score_breakdown`
 
 ### 4.5 项目一远程调用项目三（Python requests）
 
